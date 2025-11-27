@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Pengajuan BPJS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4facfe;
+            font-size: 18px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: 2px solid #eaeaea;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+        }
+
+        .form-control:focus {
+            border-color: #4facfe;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+            outline: none;
+        }
+
+        textarea.form-control {
+            padding-left: 15px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #4facfe;
+        }
+
+        .success-message {
+            background: #2ecc71;
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-message i {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 20px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1><i class="fas fa-file-medical"></i> Form Pengajuan BPJS</h1>
+                <p>Isi data dengan benar untuk proses pengajuan BPJS</p>
+            </div>
+            
+            <div class="form-container">
+                <form id="bpjsForm">
+                    <div class="form-group">
+                        <label for="nama">Nama Pasien</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="nama" class="form-control" placeholder="Masukkan nama lengkap pasien" required>
+                        </div>
+                        <div class="error-message" id="nama-error">Nama harus diisi</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="umur">Umur Pasien</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-birthday-cake"></i>
+                            <input type="number" id="umur" class="form-control" placeholder="Masukkan umur pasien" min="1" max="120" required>
+                        </div>
+                        <div class="error-message" id="umur-error">Umur harus antara 1-120 tahun</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kk">No Kartu Keluarga (16 digit)</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-address-card"></i>
+                            <input type="text" id="kk" class="form-control" placeholder="Masukkan 16 digit nomor KK" maxlength="16" required>
+                        </div>
+                        <div class="error-message" id="kk-error">Nomor KK harus 16 digit angka</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nik">No NIK Pasien (16 digit)</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="nik" class="form-control" placeholder="Masukkan 16 digit NIK" maxlength="16" required>
+                        </div>
+                        <div class="error-message" id="nik-error">NIK harus 16 digit angka</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="wa">No WA Pasien</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" id="wa" class="form-control" placeholder="Contoh: 081234567890" required>
+                        </div>
+                        <div class="error-message" id="wa-error">Nomor WA harus 11-13 digit dan dimulai dengan 0</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="alamat">Alamat Pasien</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-home"></i>
+                            <textarea id="alamat" class="form-control" placeholder="Masukkan alamat lengkap pasien" rows="3" required></textarea>
+                        </div>
+                        <div class="error-message" id="alamat-error">Alamat harus diisi</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="puskesmas">Puskesmas Terdekat</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-hospital"></i>
+                            <input type="text" id="puskesmas" class="form-control" placeholder="Masukkan nama puskesmas terdekat" required>
+                        </div>
+                        <div class="error-message" id="puskesmas-error">Puskesmas harus diisi</div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i> Kirim Pengajuan
+                    </button>
+                    
+                    <div class="loading" id="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Mengirim data...
+                    </div>
+                </form>
+                
+                <div class="success-message" id="successMessage">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Data Berhasil Dikirim!</h3>
+                    <p>Terima kasih, data Anda telah terkirim. Admin akan menghubungi Anda segera.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Form Pengajuan BPJS &copy; 2023</p>
+        </div>
+    </div>
+
+    <script>
+        // URL Google Apps Script Web App - GANTI DENGAN URL ANDA
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxa-31YUgC_MfbV5bGUUwg0mESSIHGsFaY8eprLaUECpSc4KoNvz_r2_c4Z0TbC4-V15Q/exec';
+
+        document.getElementById('bpjsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validateForm()) {
+                submitForm();
+            }
+        });
+
+        // Validasi real-time
+        document.getElementById('kk').addEventListener('input', function() {
+            validateKK();
+        });
+
+        document.getElementById('nik').addEventListener('input', function() {
+            validateNIK();
+        });
+
+        document.getElementById('wa').addEventListener('input', function() {
+            validateWA();
+        });
+
+        function validateForm() {
+            let isValid = true;
+            
+            if (document.getElementById('nama').value.trim() === '') {
+                showError('nama-error', 'Nama harus diisi');
+                isValid = false;
+            } else {
+                hideError('nama-error');
+            }
+            
+            const umur = parseInt(document.getElementById('umur').value);
+            if (isNaN(umur) || umur < 1 || umur > 120) {
+                showError('umur-error', 'Umur harus antara 1-120 tahun');
+                isValid = false;
+            } else {
+                hideError('umur-error');
+            }
+            
+            if (!validateKK()) isValid = false;
+            if (!validateNIK()) isValid = false;
+            if (!validateWA()) isValid = false;
+            
+            if (document.getElementById('alamat').value.trim() === '') {
+                showError('alamat-error', 'Alamat harus diisi');
+                isValid = false;
+            } else {
+                hideError('alamat-error');
+            }
+            
+            if (document.getElementById('puskesmas').value.trim() === '') {
+                showError('puskesmas-error', 'Puskesmas harus diisi');
+                isValid = false;
+            } else {
+                hideError('puskesmas-error');
+            }
+            
+            return isValid;
+        }
+
+        function validateKK() {
+            const kk = document.getElementById('kk').value;
+            const kkRegex = /^\d{16}$/;
+            
+            if (!kkRegex.test(kk)) {
+                showError('kk-error', 'Nomor KK harus 16 digit angka');
+                return false;
+            } else {
+                hideError('kk-error');
+                return true;
+            }
+        }
+
+        function validateNIK() {
+            const nik = document.getElementById('nik').value;
+            const nikRegex = /^\d{16}$/;
+            
+            if (!nikRegex.test(nik)) {
+                showError('nik-error', 'NIK harus 16 digit angka');
+                return false;
+            } else {
+                hideError('nik-error');
+                return true;
+            }
+        }
+
+        function validateWA() {
+            const wa = document.getElementById('wa').value;
+            const waRegex = /^0\d{10,12}$/;
+            
+            if (!waRegex.test(wa)) {
+                showError('wa-error', 'Nomor WA harus 11-13 digit dan dimulai dengan 0');
+                return false;
+            } else {
+                hideError('wa-error');
+                return true;
+            }
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function hideError(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        function submitForm() {
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            
+            submitBtn.style.display = 'none';
+            loading.style.display = 'block';
+            
+            const formData = {
+                nama: document.getElementById('nama').value.trim(),
+                umur: document.getElementById('umur').value.trim(),
+                kk: document.getElementById('kk').value.trim(),
+                nik: document.getElementById('nik').value.trim(),
+                wa: document.getElementById('wa').value.trim(),
+                alamat: document.getElementById('alamat').value.trim(),
+                puskesmas: document.getElementById('puskesmas').value.trim()
+            };
+            
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                
+                if (data.status === 'success') {
+                    successMessage.style.display = 'block';
+                    document.getElementById('bpjsForm').reset();
+                    
+                    setTimeout(function() {
+                        successMessage.style.display = 'none';
+                        submitBtn.style.display = 'flex';
+                    }, 5000);
+                } else {
+                    throw new Error(data.message);
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                submitBtn.style.display = 'flex';
+                alert('Error: ' + error.message);
+            });
+        }
+    </script>
+</body>
+</html>
